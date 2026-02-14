@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeMastery - Interactive JavaScript Learning</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Crimson+Pro:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-medium: #141b3d;
+            --bg-card: #1a2351;
+            --accent-primary: #00d9ff;
+            --accent-secondary: #ff6b9d;
+            --accent-success: #00ff88;
+            --accent-warning: #ffd600;
+            --text-primary: #e8edf4;
+            --text-secondary: #8b9dc3;
+            --border: #2a3a6a;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 217, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 157, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            animation: drift 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(5%, 5%) rotate(1deg); }
+            66% { transform: translate(-5%, 3%) rotate(-1deg); }
+        }
+
+        #root {
+            position: relative;
+            z-index: 1;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .nav-tab.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .progress-stats {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-medium);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-success));
+            border-radius: 20px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Concept List */
+        .concepts-grid {
+            display: grid;
+            gap: 1.5rem;
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+
+        .concept-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .concept-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .concept-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 12px 40px rgba(0, 217, 255, 0.2);
+        }
+
+        .concept-card.completed {
+            border-color: var(--accent-success);
+            background: linear-gradient(135deg, var(--bg-card), rgba(0, 255, 136, 0.05));
+        }
+
+        .concept-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .concept-card.locked:hover {
+            transform: none;
+            border-color: var(--border);
+            box-shadow: none;
+        }
+
+        .concept-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .concept-number {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .concept-status {
+            font-size: 1.5rem;
+        }
+
+        .concept-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .concept-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .concept-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(0, 217, 255, 0.1);
+            color: var(--accent-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Exercise View */
+        .exercise-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .exercise-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .exercise-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--text-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .exercise-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .exercise-goal {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 4px solid var(--accent-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .exercise-goal-title {
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .exercise-real-world {
+            background: rgba(255, 107, 157, 0.1);
+            border-left: 4px solid var(--accent-secondary);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+        }
+
+        .exercise-real-world-title {
+            font-weight: 600;
+            color: var(--accent-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .editor-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .editor-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .editor-panel-header {
+            background: var(--bg-medium);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-panel-title {
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .editor-textarea {
+            width: 100%;
+            height: 400px;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            border: none;
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        .editor-textarea::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        .output-panel {
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            min-height: 400px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .output-error {
+            color: var(--accent-secondary);
+            background: rgba(255, 107, 157, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-secondary);
+        }
+
+        .output-success {
+            color: var(--accent-success);
+            background: rgba(0, 255, 136, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-success);
+        }
+
+        .output-log {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #0099cc);
+            color: var(--bg-dark);
+            box-shadow: 0 4px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-success), #00cc70);
+            color: var(--bg-dark);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+        }
+
+        .hint-section {
+            background: rgba(255, 214, 0, 0.1);
+            border: 1px solid var(--accent-warning);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .hint-title {
+            color: var(--accent-warning);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hint-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Concept Map */
+        .concept-map-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-map-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .map-svg {
+            width: 100%;
+            height: 500px;
+        }
+
+        .map-node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .map-node:hover .node-circle {
+            r: 38;
+            filter: drop-shadow(0 0 15px var(--accent-primary));
+        }
+
+        .node-circle {
+            transition: all 0.3s ease;
+        }
+
+        .node-circle.completed {
+            fill: var(--accent-success);
+        }
+
+        .node-circle.current {
+            fill: var(--accent-primary);
+            filter: drop-shadow(0 0 20px var(--accent-primary));
+        }
+
+        .node-circle.locked {
+            fill: var(--bg-medium);
+            opacity: 0.5;
+        }
+
+        .node-text {
+            fill: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .connection-line {
+            stroke: var(--border);
+            stroke-width: 2;
+            opacity: 0.3;
+        }
+
+        .connection-line.active {
+            stroke: var(--accent-primary);
+            opacity: 0.6;
+        }
+
+        /* Project View */
+        .project-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .project-banner {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(255, 107, 157, 0.2));
+            border: 2px solid var(--accent-primary);
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .project-banner h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .project-banner p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .project-requirements {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .requirements-title {
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-primary);
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .requirement-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        .requirement-number {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: var(--bg-dark);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .requirement-content h4 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .requirement-content p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1024px) {
+            .editor-section {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // JavaScript Concept definitions with progressive learning
+        const JS_CONCEPTS = [
+            {
+                id: 1,
+                title: "Variables & Data Types",
+                description: "Learn to store and work with different types of data in JavaScript",
+                tags: ["Fundamentals", "Essential"],
+                exercise: {
+                    title: "Variables & Data Types",
+                    description: "Variables are containers for storing data. JavaScript has several data types including strings (text), numbers, and booleans (true/false).",
+                    goal: "Create variables to store different types of data and display them",
+                    realWorld: "Real apps use variables everywhere - storing user names, shopping cart totals, login status, etc.",
+                    starterCode: `// Create a variable for your name\nlet name = "Your Name";\n\n// Create a variable for your age\nlet age = 25;\n\n// Create a variable for whether you like coding\nlet likesCoding = true;\n\n// Display your variables\nconsole.log("Name:", name);\nconsole.log("Age:", age);\nconsole.log("Likes coding:", likesCoding);`,
+                    hints: [
+                        "Use 'let' to declare variables that can change",
+                        "Strings need quotes, numbers don't, booleans are true/false",
+                        "Use console.log() to display values"
+                    ],
+                    validation: (code) => {
+                        return code.includes('let') && code.includes('console.log');
+                    }
+                }
+            },
+            {
+                id: 2,
+                title: "Functions",
+                description: "Create reusable blocks of code that perform specific tasks",
+                tags: ["Fundamentals", "Essential"],
+                dependencies: [1],
+                exercise: {
+                    title: "Functions",
+                    description: "Functions are reusable blocks of code. They can take inputs (parameters) and return outputs.",
+                    goal: "Create a function that takes a name and returns a greeting",
+                    realWorld: "Functions power everything - login systems, calculations, data processing. They make code reusable and organized.",
+                    starterCode: `// Create a function that greets someone\nfunction greet(name) {\n  return "Hello, " + name + "!";\n}\n\n// Test your function\nconsole.log(greet("Alice"));\nconsole.log(greet("Bob"));`,
+                    hints: [
+                        "Function syntax: function name(parameters) { ... }",
+                        "Use 'return' to send a value back from the function",
+                        "Parameters act like variables inside the function"
+                    ],
+                    validation: (code) => {
+                        return code.includes('function') && code.includes('return');
+                    }
+                }
+            },
+            {
+                id: 3,
+                title: "Arrays",
+                description: "Store and manage lists of data efficiently",
+                tags: ["Data Structures", "Essential"],
+                dependencies: [1],
+                exercise: {
+                    title: "Arrays",
+                    description: "Arrays store multiple values in a single variable. They're like lists where each item has an index (position) starting from 0.",
+                    goal: "Create an array of your favorite foods and access specific items",
+                    realWorld: "Shopping carts, todo lists, user feeds - all use arrays to manage multiple items.",
+                    starterCode: `// Create an array of favorite foods\nlet favoriteFoods = ["Pizza", "Sushi", "Tacos", "Ice Cream"];\n\n// Access items by index (starting from 0)\nconsole.log("First food:", favoriteFoods[0]);\nconsole.log("Second food:", favoriteFoods[1]);\n\n// Get the length of the array\nconsole.log("Total foods:", favoriteFoods.length);`,
+                    hints: [
+                        "Arrays use square brackets: ['item1', 'item2']",
+                        "Access items with arrayName[index]",
+                        "First item is at index 0, not 1"
+                    ],
+                    validation: (code) => {
+                        return code.includes('[') && code.includes(']');
+                    }
+                }
+            },
+            {
+                id: 4,
+                title: "Conditionals (if/else)",
+                description: "Make decisions in your code based on conditions",
+                tags: ["Control Flow", "Essential"],
+                dependencies: [1],
+                exercise: {
+                    title: "Conditionals",
+                    description: "Conditionals let your code make decisions. If a condition is true, do one thing; otherwise, do something else.",
+                    goal: "Create a function that checks if a number is positive, negative, or zero",
+                    realWorld: "Login validation, access control, form validation - all use conditionals to make decisions.",
+                    starterCode: `function checkNumber(num) {\n  if (num > 0) {\n    return "Positive";\n  } else if (num < 0) {\n    return "Negative";\n  } else {\n    return "Zero";\n  }\n}\n\nconsole.log(checkNumber(5));   // Positive\nconsole.log(checkNumber(-3));  // Negative\nconsole.log(checkNumber(0));   // Zero`,
+                    hints: [
+                        "if (condition) { code to run if true }",
+                        "else if for additional conditions",
+                        "else for when all conditions are false"
+                    ],
+                    validation: (code) => {
+                        return code.includes('if') && code.includes('else');
+                    }
+                }
+            },
+            {
+                id: 5,
+                title: "Loops",
+                description: "Repeat actions efficiently without writing duplicate code",
+                tags: ["Control Flow", "Essential"],
+                dependencies: [3, 4],
+                exercise: {
+                    title: "Loops",
+                    description: "Loops let you repeat code multiple times. The 'for' loop is great for iterating through arrays.",
+                    goal: "Use a loop to print each item in an array",
+                    realWorld: "Processing lists of users, displaying products, analyzing data - loops handle repetitive tasks.",
+                    starterCode: `let fruits = ["Apple", "Banana", "Orange", "Grape"];\n\n// Loop through the array\nfor (let i = 0; i < fruits.length; i++) {\n  console.log((i + 1) + ". " + fruits[i]);\n}\n\n// Modern way using forEach\nfruits.forEach(function(fruit, index) {\n  console.log((index + 1) + ". " + fruit);\n});`,
+                    hints: [
+                        "for (let i = 0; i < array.length; i++) { ... }",
+                        "i is a counter that starts at 0",
+                        "forEach is a cleaner way for arrays"
+                    ],
+                    validation: (code) => {
+                        return code.includes('for') || code.includes('forEach');
+                    }
+                }
+            },
+            {
+                id: 6,
+                title: "Objects",
+                description: "Group related data and functions together",
+                tags: ["Data Structures", "Intermediate"],
+                dependencies: [1, 2],
+                exercise: {
+                    title: "Objects",
+                    description: "Objects store related data as key-value pairs. They're perfect for representing real-world entities.",
+                    goal: "Create an object representing a person with properties and a method",
+                    realWorld: "User profiles, product details, configuration settings - objects organize complex data.",
+                    starterCode: `// Create a person object\nlet person = {\n  name: "Alice",\n  age: 28,\n  city: "New York",\n  introduce: function() {\n    return "Hi, I'm " + this.name + " from " + this.city;\n  }\n};\n\nconsole.log(person.name);\nconsole.log(person.age);\nconsole.log(person.introduce());`,
+                    hints: [
+                        "Objects use curly braces: { key: value }",
+                        "Access properties with dot notation: object.property",
+                        "'this' refers to the object itself"
+                    ],
+                    validation: (code) => {
+                        return code.includes('{') && code.includes('}') && code.includes(':');
+                    }
+                }
+            },
+            {
+                id: 7,
+                title: "Array Methods",
+                description: "Master powerful built-in methods to manipulate arrays",
+                tags: ["Data Structures", "Intermediate"],
+                dependencies: [3, 5],
+                exercise: {
+                    title: "Array Methods",
+                    description: "JavaScript arrays have powerful built-in methods like map, filter, and reduce for transforming data.",
+                    goal: "Use map to transform array data and filter to select specific items",
+                    realWorld: "Filtering search results, transforming API data, calculating totals - array methods are essential.",
+                    starterCode: `let numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n\n// Map: transform each item\nlet doubled = numbers.map(num => num * 2);\nconsole.log("Doubled:", doubled);\n\n// Filter: select items that match a condition\nlet evenNumbers = numbers.filter(num => num % 2 === 0);\nconsole.log("Even numbers:", evenNumbers);\n\n// Reduce: combine all items into one value\nlet sum = numbers.reduce((total, num) => total + num, 0);\nconsole.log("Sum:", sum);`,
+                    hints: [
+                        "map() creates a new array by transforming each item",
+                        "filter() creates a new array with items that pass a test",
+                        "reduce() combines all items into a single value"
+                    ],
+                    validation: (code) => {
+                        return code.includes('map') || code.includes('filter') || code.includes('reduce');
+                    }
+                }
+            },
+            {
+                id: 8,
+                title: "Arrow Functions",
+                description: "Write cleaner, more concise functions",
+                tags: ["Modern JS", "Intermediate"],
+                dependencies: [2],
+                exercise: {
+                    title: "Arrow Functions",
+                    description: "Arrow functions provide a shorter syntax for writing functions and handle 'this' differently.",
+                    goal: "Rewrite regular functions as arrow functions",
+                    realWorld: "Modern JavaScript code uses arrow functions everywhere - they're cleaner and more predictable.",
+                    starterCode: `// Traditional function\nfunction add(a, b) {\n  return a + b;\n}\n\n// Arrow function (equivalent)\nconst addArrow = (a, b) => a + b;\n\nconsole.log(add(5, 3));       // 8\nconsole.log(addArrow(5, 3));  // 8\n\n// Arrow functions with arrays\nlet numbers = [1, 2, 3, 4, 5];\nlet squared = numbers.map(n => n * n);\nconsole.log("Squared:", squared);`,
+                    hints: [
+                        "Syntax: (params) => expression",
+                        "Single expression: implicit return (no need for 'return')",
+                        "Multiple lines: use {} and explicit 'return'"
+                    ],
+                    validation: (code) => {
+                        return code.includes('=>');
+                    }
+                }
+            },
+            {
+                id: 9,
+                title: "Template Literals",
+                description: "Create dynamic strings with embedded expressions",
+                tags: ["Modern JS", "Intermediate"],
+                dependencies: [1],
+                exercise: {
+                    title: "Template Literals",
+                    description: "Template literals use backticks (`) and allow embedding variables and expressions directly in strings.",
+                    goal: "Use template literals to create formatted messages",
+                    realWorld: "Building dynamic messages, HTML templates, formatted output - much cleaner than string concatenation.",
+                    starterCode: `let name = "Alice";\nlet age = 28;\nlet city = "New York";\n\n// Old way (concatenation)\nlet message1 = "My name is " + name + " and I'm " + age + " years old.";\n\n// New way (template literals)\nlet message2 = \`My name is \${name} and I'm \${age} years old.\`;\n\nconsole.log(message1);\nconsole.log(message2);\n\n// Multi-line strings\nlet bio = \`\nName: \${name}\nAge: \${age}\nCity: \${city}\n\`;\nconsole.log(bio);`,
+                    hints: [
+                        "Use backticks ` instead of quotes",
+                        "Embed variables with ${variable}",
+                        "Can span multiple lines naturally"
+                    ],
+                    validation: (code) => {
+                        return code.includes('`') && code.includes('${');
+                    }
+                }
+            },
+            {
+                id: 10,
+                title: "Destructuring",
+                description: "Extract values from arrays and objects elegantly",
+                tags: ["Modern JS", "Intermediate"],
+                dependencies: [3, 6],
+                exercise: {
+                    title: "Destructuring",
+                    description: "Destructuring lets you unpack values from arrays or properties from objects into distinct variables.",
+                    goal: "Use destructuring to extract values from arrays and objects",
+                    realWorld: "Working with API responses, function parameters, React props - destructuring makes code cleaner.",
+                    starterCode: `// Array destructuring\nlet colors = ["red", "green", "blue"];\nlet [first, second, third] = colors;\nconsole.log("First color:", first);\n\n// Object destructuring\nlet person = {\n  name: "Bob",\n  age: 30,\n  city: "Seattle"\n};\n\nlet { name, age, city } = person;\nconsole.log(\`\${name} is \${age} years old and lives in \${city}\`);`,
+                    hints: [
+                        "Array: let [a, b, c] = array",
+                        "Object: let { prop1, prop2 } = object",
+                        "Variable names must match object property names"
+                    ],
+                    validation: (code) => {
+                        return code.includes('[') && code.includes(']') && code.includes('=');
+                    }
+                }
+            },
+            {
+                id: 11,
+                title: "Spread Operator",
+                description: "Copy and combine arrays and objects efficiently",
+                tags: ["Modern JS", "Intermediate"],
+                dependencies: [3, 6],
+                exercise: {
+                    title: "Spread Operator",
+                    description: "The spread operator (...) expands arrays and objects, making it easy to copy and combine them.",
+                    goal: "Use the spread operator to combine arrays and objects",
+                    realWorld: "Merging data, creating copies without mutation, passing array items as arguments - spread is everywhere.",
+                    starterCode: `// Combining arrays\nlet fruits = ["apple", "banana"];\nlet veggies = ["carrot", "broccoli"];\nlet food = [...fruits, ...veggies];\nconsole.log("All food:", food);\n\n// Copying and adding to objects\nlet person = { name: "Alice", age: 28 };\nlet employee = { ...person, company: "TechCorp", role: "Developer" };\nconsole.log("Employee:", employee);\n\n// Function arguments\nlet numbers = [1, 2, 3, 4, 5];\nconsole.log("Max:", Math.max(...numbers));`,
+                    hints: [
+                        "Syntax: ...arrayOrObject",
+                        "Creates a shallow copy",
+                        "Can combine with new elements"
+                    ],
+                    validation: (code) => {
+                        return code.includes('...');
+                    }
+                }
+            },
+            {
+                id: 12,
+                title: "Async/Await",
+                description: "Handle asynchronous operations cleanly",
+                tags: ["Async", "Advanced"],
+                dependencies: [2],
+                exercise: {
+                    title: "Async/Await",
+                    description: "Async/await makes asynchronous code look and behave like synchronous code, making it easier to read.",
+                    goal: "Create an async function that simulates fetching data",
+                    realWorld: "API calls, database queries, file operations - async/await handles operations that take time.",
+                    starterCode: `// Simulate fetching data (like an API call)\nfunction fetchUserData(userId) {\n  return new Promise((resolve) => {\n    setTimeout(() => {\n      resolve({ id: userId, name: "Alice", role: "Developer" });\n    }, 1000);\n  });\n}\n\n// Using async/await\nasync function getUser() {\n  console.log("Fetching user...");\n  let user = await fetchUserData(1);\n  console.log("User:", user);\n  return user;\n}\n\ngetUser();`,
+                    hints: [
+                        "Mark function with 'async' keyword",
+                        "Use 'await' before promises",
+                        "Makes async code look synchronous"
+                    ],
+                    validation: (code) => {
+                        return code.includes('async') && code.includes('await');
+                    }
+                }
+            },
+            {
+                id: 13,
+                title: "DOM Manipulation",
+                description: "Interact with and modify web page elements",
+                tags: ["Web", "Practical"],
+                dependencies: [1, 4],
+                exercise: {
+                    title: "DOM Manipulation",
+                    description: "The DOM (Document Object Model) lets you interact with HTML elements using JavaScript.",
+                    goal: "Learn to select and modify HTML elements",
+                    realWorld: "Every interactive website uses DOM manipulation - buttons, forms, dynamic content, animations.",
+                    starterCode: `// Note: This would work in a browser with HTML elements\n// For learning, we'll simulate it\n\n// Selecting elements (in browser)\n// let button = document.querySelector('#myButton');\n// let heading = document.querySelector('h1');\n\n// Modifying content\n// heading.textContent = "New Heading";\n\n// Changing styles\n// button.style.backgroundColor = "blue";\n\n// Adding event listeners\n// button.addEventListener('click', function() {\n//   alert('Button clicked!');\n// });\n\nconsole.log("DOM manipulation works in the browser with HTML elements");`,
+                    hints: [
+                        "querySelector() selects elements",
+                        "textContent changes text",
+                        "addEventListener() handles user interactions"
+                    ],
+                    validation: (code) => {
+                        return code.includes('console.log');
+                    }
+                }
+            },
+            {
+                id: 14,
+                title: "Error Handling",
+                description: "Handle errors gracefully in your applications",
+                tags: ["Best Practices", "Essential"],
+                dependencies: [4],
+                exercise: {
+                    title: "Error Handling",
+                    description: "Try/catch blocks let you handle errors gracefully instead of crashing your app.",
+                    goal: "Use try/catch to handle potential errors",
+                    realWorld: "Network failures, invalid user input, missing data - proper error handling keeps apps running smoothly.",
+                    starterCode: `function divideNumbers(a, b) {\n  try {\n    if (b === 0) {\n      throw new Error("Cannot divide by zero!");\n    }\n    return a / b;\n  } catch (error) {\n    console.log("Error:", error.message);\n    return null;\n  }\n}\n\nconsole.log(divideNumbers(10, 2));  // 5\nconsole.log(divideNumbers(10, 0));  // Error message\n\n// With async/await\nasync function fetchData() {\n  try {\n    // Simulated API call\n    throw new Error("Network error");\n  } catch (error) {\n    console.log("Failed to fetch:", error.message);\n  }\n}\n\nfetchData();`,
+                    hints: [
+                        "try { risky code } catch (error) { handle it }",
+                        "'throw new Error()' creates custom errors",
+                        "Always handle errors in async operations"
+                    ],
+                    validation: (code) => {
+                        return code.includes('try') && code.includes('catch');
+                    }
+                }
+            },
+            {
+                id: 15,
+                title: "Modules (Import/Export)",
+                description: "Organize code into reusable modules",
+                tags: ["Organization", "Advanced"],
+                dependencies: [2, 6],
+                exercise: {
+                    title: "Modules",
+                    description: "Modules let you split code into separate files and import/export functionality between them.",
+                    goal: "Understand how to structure code with modules",
+                    realWorld: "Every modern app uses modules to organize code - keeps files small, code reusable, and projects maintainable.",
+                    starterCode: `// File: math-utils.js\n// export function add(a, b) {\n//   return a + b;\n// }\n// export const PI = 3.14159;\n\n// File: main.js\n// import { add, PI } from './math-utils.js';\n// console.log(add(5, 3));\n// console.log(PI);\n\n// Default export example\n// export default class Calculator {\n//   add(a, b) { return a + b; }\n// }\n\n// import Calculator from './Calculator.js';\n\nconsole.log("Modules organize code into separate files");`,
+                    hints: [
+                        "export to share code from a file",
+                        "import to use code from other files",
+                        "export default for single main export"
+                    ],
+                    validation: (code) => {
+                        return code.includes('console.log');
+                    }
+                }
+            }
+        ];
+
+        // Git Concept definitions - comprehensive tutorial from basics to advanced
+        const GIT_CONCEPTS = [
+            {
+                id: 1,
+                title: "What is Git & Version Control",
+                description: "Understand why Git exists and how it tracks changes to your code",
+                tags: ["Fundamentals", "Theory"],
+                exercise: {
+                    title: "What is Git & Version Control",
+                    description: "Git is a distributed version control system that tracks changes in your code. Think of it as a time machine for your project - you can save snapshots (commits) and go back to any point in history.",
+                    goal: "Understand Git's purpose and initialize your first repository",
+                    realWorld: "Every tech company uses Git. GitHub, GitLab, and Bitbucket are all built on Git. It's essential for collaboration and tracking project history.",
+                    starterCode: `# Initialize a new Git repository
+git init my-project
+cd my-project
+
+# Check the status of your repository
+git status
+
+# You should see:
+# "On branch main (or master)"
+# "No commits yet"
+# "nothing to commit (create/copy files and use 'git add')"
+
+# Create a README file
+echo "# My First Git Project" > README.md
+
+# Check status again
+git status
+# Now you'll see an "untracked file"
+
+console.log("Git initialized! You now have version control.");`,
+                    hints: [
+                        "git init creates a hidden .git folder that stores all version history",
+                        "git status shows what's changed since the last commit",
+                        "Untracked files are new files Git doesn't know about yet"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git init') || code.includes('git status');
+                    }
+                }
+            },
+            {
+                id: 2,
+                title: "Staging & Committing Changes",
+                description: "Learn to save snapshots of your work with commits",
+                tags: ["Fundamentals", "Essential"],
+                dependencies: [1],
+                exercise: {
+                    title: "Staging & Committing",
+                    description: "Git uses a two-step process: 1) Stage files (git add) to select what to include, 2) Commit (git commit) to save a snapshot. This lets you group related changes together.",
+                    goal: "Stage files and create your first commit",
+                    realWorld: "Commits are like save points in a video game. They let you experiment safely - if something breaks, you can always go back.",
+                    starterCode: `# Stage a specific file
+git add README.md
+
+# Or stage all changes at once
+git add .
+
+# Check what's staged
+git status
+# Files will be shown in green under "Changes to be committed"
+
+# Create a commit with a message
+git commit -m "Initial commit: Add README"
+
+# View commit history
+git log
+
+# See what the commit looks like
+git show
+
+console.log("Commit created! Your changes are now saved in Git history.");`,
+                    hints: [
+                        "git add moves files to the 'staging area' - a preview of your next commit",
+                        "Write clear commit messages that explain WHY, not just WHAT changed",
+                        "A commit is a snapshot of ALL staged files at that moment"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git add') && code.includes('git commit');
+                    }
+                }
+            },
+            {
+                id: 3,
+                title: "Viewing History & Logs",
+                description: "Navigate through your project's history and understand what changed",
+                tags: ["Fundamentals", "Essential"],
+                dependencies: [2],
+                exercise: {
+                    title: "Viewing History",
+                    description: "Git log shows your commit history. Each commit has a unique hash (ID), author, date, and message. You can view changes, search history, and understand how your project evolved.",
+                    goal: "Explore different ways to view and filter Git history",
+                    realWorld: "When debugging, viewing history helps you find when a bug was introduced. Teams use logs to understand who changed what and why.",
+                    starterCode: `# View full commit history
+git log
+
+# Compact one-line view
+git log --oneline
+
+# Show last 5 commits
+git log -5
+
+# See what changed in each commit
+git log --patch
+# or shorter: git log -p
+
+# Search commits by message
+git log --grep="bug fix"
+
+# See commits by specific author
+git log --author="Your Name"
+
+# Show commits with file changes
+git log --stat
+
+# Pretty formatted log
+git log --graph --oneline --all --decorate
+
+console.log("You can explore your entire project history!");`,
+                    hints: [
+                        "Each commit has a unique SHA-1 hash (like a fingerprint)",
+                        "--oneline is great for a quick overview",
+                        "git show <commit-hash> shows details of a specific commit"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git log');
+                    }
+                }
+            },
+            {
+                id: 4,
+                title: "Branching Basics",
+                description: "Create parallel versions of your code to work on features independently",
+                tags: ["Branching", "Essential"],
+                dependencies: [2],
+                exercise: {
+                    title: "Branching Basics",
+                    description: "Branches let you work on new features without affecting the main code. Think of them as parallel universes - you can experiment, and if it works, merge it back to main.",
+                    goal: "Create and switch between branches",
+                    realWorld: "Teams use branches for every feature or bug fix. Main branch stays stable while development happens in feature branches.",
+                    starterCode: `# See current branch (marked with *)
+git branch
+
+# Create a new branch
+git branch feature/new-login
+
+# Switch to the new branch
+git checkout feature/new-login
+# Or create and switch in one command:
+git checkout -b feature/user-profile
+
+# Modern way (Git 2.23+):
+git switch feature/user-profile
+# Or create and switch:
+git switch -c feature/settings
+
+# Make changes and commit on this branch
+echo "New feature code" > feature.js
+git add feature.js
+git commit -m "Add new feature"
+
+# Switch back to main
+git switch main
+
+# List all branches
+git branch -v
+
+console.log("Branches let you work on multiple features simultaneously!");`,
+                    hints: [
+                        "You're always on a branch - default is 'main' or 'master'",
+                        "Each branch has its own commit history",
+                        "Changes on one branch don't affect others until you merge"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git branch') || code.includes('git checkout') || code.includes('git switch');
+                    }
+                }
+            },
+            {
+                id: 5,
+                title: "Merging Branches",
+                description: "Combine work from different branches back together",
+                tags: ["Branching", "Essential"],
+                dependencies: [4],
+                exercise: {
+                    title: "Merging Branches",
+                    description: "Merging combines changes from one branch into another. Git automatically combines changes, but sometimes you'll need to resolve conflicts when the same code was modified differently.",
+                    goal: "Merge a feature branch into main",
+                    realWorld: "After completing a feature, you merge it to main so it goes live. Pull requests on GitHub are just merges with code review.",
+                    starterCode: `# Switch to the branch you want to merge INTO
+git switch main
+
+# Merge the feature branch
+git merge feature/new-login
+
+# If successful, you'll see:
+# "Fast-forward" or "Merge made by 'recursive' strategy"
+
+# View the merge in history
+git log --oneline --graph
+
+# Delete the feature branch after merging (optional)
+git branch -d feature/new-login
+
+# Force delete if not merged (careful!)
+git branch -D feature/abandoned
+
+# Types of merges:
+# 1. Fast-forward: Linear history, just moves pointer
+# 2. Three-way merge: Creates a merge commit
+
+# See merged branches
+git branch --merged
+
+console.log("Feature merged! Your changes are now in main.");`,
+                    hints: [
+                        "Always switch to the target branch before merging",
+                        "git merge brings another branch's commits into your current branch",
+                        "Fast-forward merges happen when there's a straight path between branches"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git merge');
+                    }
+                }
+            },
+            {
+                id: 6,
+                title: "Merge Conflicts",
+                description: "Resolve conflicts when Git can't automatically merge changes",
+                tags: ["Branching", "Intermediate"],
+                dependencies: [5],
+                exercise: {
+                    title: "Merge Conflicts",
+                    description: "Conflicts occur when the same lines were changed differently in both branches. Git marks the conflicts in your files, and you must manually choose which changes to keep.",
+                    goal: "Understand how to identify and resolve merge conflicts",
+                    realWorld: "In team environments, conflicts are common when multiple people edit the same files. Learning to resolve them quickly is crucial.",
+                    starterCode: `# Conflicts look like this in your file:
+<<<<<<< HEAD
+let greeting = "Hello from main branch";
+=======
+let greeting = "Hello from feature branch";
+>>>>>>> feature/greeting
+
+# To resolve:
+# 1. Open the file in your editor
+# 2. Choose which version to keep (or combine them)
+# 3. Remove the conflict markers (<<<<, ====, >>>>)
+# 4. Save the file
+
+# After resolving:
+git add conflicted-file.js
+git commit -m "Resolve merge conflict in greeting"
+
+# Abort a merge if needed:
+git merge --abort
+
+# Check for conflicts:
+git status
+# Look for "both modified:" files
+
+# See which files have conflicts:
+git diff --name-only --diff-filter=U
+
+# Use a merge tool:
+git mergetool
+
+console.log("Conflicts are normal - they just need manual resolution!");`,
+                    hints: [
+                        "HEAD refers to your current branch, the other section is the incoming branch",
+                        "You can keep both changes, choose one, or write something entirely new",
+                        "Always test your code after resolving conflicts"
+                    ],
+                    validation: (code) => {
+                        return code.includes('<<<') || code.includes('merge') || code.includes('conflict');
+                    }
+                }
+            },
+            {
+                id: 7,
+                title: "Remote Repositories",
+                description: "Connect to GitHub/GitLab and collaborate with others",
+                tags: ["Collaboration", "Essential"],
+                dependencies: [2],
+                exercise: {
+                    title: "Remote Repositories",
+                    description: "Remote repositories are versions of your project hosted on the internet (GitHub, GitLab, etc.). They enable collaboration and backup your code.",
+                    goal: "Connect to a remote repository and push your code",
+                    realWorld: "GitHub is the world's largest code hosting platform. Open source projects, company codebases - all use remote repositories.",
+                    starterCode: `# Add a remote repository
+git remote add origin https://github.com/username/repo.git
+
+# View configured remotes
+git remote -v
+
+# See remote info
+git remote show origin
+
+# Rename a remote
+git remote rename origin upstream
+
+# Remove a remote
+git remote remove upstream
+
+# Push your code to remote
+git push -u origin main
+# -u sets upstream tracking (only needed first time)
+
+# After first push, just:
+git push
+
+# Push a specific branch
+git push origin feature/new-feature
+
+# Push all branches
+git push --all
+
+console.log("Your code is now on GitHub!");`,
+                    hints: [
+                        "'origin' is the conventional name for your main remote",
+                        "You need write access to push to a remote repository",
+                        "-u flag creates a tracking relationship between local and remote branches"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git remote') || code.includes('git push');
+                    }
+                }
+            },
+            {
+                id: 8,
+                title: "Pulling & Fetching",
+                description: "Get changes from remote repositories and stay in sync",
+                tags: ["Collaboration", "Essential"],
+                dependencies: [7],
+                exercise: {
+                    title: "Pulling & Fetching",
+                    description: "Fetch downloads remote changes but doesn't merge them. Pull downloads AND merges. Use fetch when you want to review changes first, pull when you want to sync immediately.",
+                    goal: "Understand the difference between fetch and pull",
+                    realWorld: "When working in teams, you constantly need to get others' changes. Pull at the start of each work session to stay current.",
+                    starterCode: `# Fetch downloads updates without merging
+git fetch origin
+
+# See what's new
+git log origin/main
+
+# Compare your branch to remote
+git diff main origin/main
+
+# Merge the fetched changes
+git merge origin/main
+
+# Pull = Fetch + Merge (in one command)
+git pull origin main
+
+# Or if tracking is set up:
+git pull
+
+# Pull with rebase (cleaner history)
+git pull --rebase
+
+# Pull all branches
+git fetch --all
+
+# See remote branches
+git branch -r
+
+# Track a remote branch
+git checkout -b local-feature origin/feature
+
+console.log("You're synced with the remote repository!");`,
+                    hints: [
+                        "fetch is safer - lets you review changes before merging",
+                        "pull can cause merge conflicts if you have local changes",
+                        "Always commit or stash your work before pulling"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git fetch') || code.includes('git pull');
+                    }
+                }
+            },
+            {
+                id: 9,
+                title: "Cloning Repositories",
+                description: "Download existing repositories from GitHub",
+                tags: ["Collaboration", "Essential"],
+                dependencies: [7],
+                exercise: {
+                    title: "Cloning Repositories",
+                    description: "Cloning creates a local copy of a remote repository with all its history. It's how you start working on existing projects.",
+                    goal: "Clone a repository and explore it",
+                    realWorld: "Contributing to open source starts with cloning. Joining a team project? You'll clone the company repository.",
+                    starterCode: `# Clone a repository
+git clone https://github.com/username/repo.git
+
+# Clone into a specific folder
+git clone https://github.com/username/repo.git my-folder
+
+# Clone a specific branch
+git clone -b develop https://github.com/username/repo.git
+
+# Shallow clone (only recent history, faster)
+git clone --depth 1 https://github.com/username/repo.git
+
+# Clone with submodules
+git clone --recursive https://github.com/username/repo.git
+
+# After cloning:
+cd repo
+git remote -v
+# You'll see 'origin' is already set up
+
+# See all branches (including remote)
+git branch -a
+
+# Check out a remote branch
+git checkout -b feature origin/feature
+
+console.log("Repository cloned! You can now work on it locally.");`,
+                    hints: [
+                        "Clone automatically sets up 'origin' as the remote",
+                        "You get all branches and complete history (unless shallow clone)",
+                        "Clone via SSH for repositories you can write to: git@github.com:user/repo.git"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git clone');
+                    }
+                }
+            },
+            {
+                id: 10,
+                title: "Stashing Changes",
+                description: "Temporarily save uncommitted work without committing",
+                tags: ["Workflow", "Intermediate"],
+                dependencies: [2],
+                exercise: {
+                    title: "Stashing Changes",
+                    description: "Stash saves your uncommitted changes in a 'clipboard' so you can switch branches or pull updates without committing unfinished work.",
+                    goal: "Use stash to save and restore work-in-progress",
+                    realWorld: "You're mid-feature when a critical bug needs fixing. Stash your changes, fix the bug, then restore your feature work.",
+                    starterCode: `# Save current changes to stash
+git stash
+
+# Or with a description
+git stash push -m "WIP: implementing login form"
+
+# List all stashes
+git stash list
+
+# Apply the most recent stash (keeps it in stash list)
+git stash apply
+
+# Apply and remove from stash list
+git stash pop
+
+# Apply a specific stash
+git stash apply stash@{2}
+
+# See what's in a stash
+git stash show -p stash@{0}
+
+# Stash including untracked files
+git stash -u
+
+# Stash everything including ignored files
+git stash -a
+
+# Drop a specific stash
+git stash drop stash@{1}
+
+# Clear all stashes
+git stash clear
+
+# Create a branch from a stash
+git stash branch feature-from-stash
+
+console.log("Your changes are safely stashed!");`,
+                    hints: [
+                        "Stash is like a temporary storage area for dirty working directory",
+                        "You can have multiple stashes - they work like a stack",
+                        "Stashing before pulling prevents merge conflicts with uncommitted work"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git stash');
+                    }
+                }
+            },
+            {
+                id: 11,
+                title: "Undoing Changes",
+                description: "Fix mistakes with reset, revert, and checkout",
+                tags: ["Workflow", "Important"],
+                dependencies: [2, 3],
+                exercise: {
+                    title: "Undoing Changes",
+                    description: "Git offers several ways to undo changes depending on what you need: discard unstaged changes, undo commits, or create new commits that reverse previous ones.",
+                    goal: "Learn different methods to undo mistakes",
+                    realWorld: "Everyone makes mistakes. Knowing how to undo changes safely is essential for confidence in using Git.",
+                    starterCode: `# Discard changes in working directory (CAREFUL - irreversible!)
+git checkout -- file.js
+# Modern way:
+git restore file.js
+
+# Unstage a file (keep changes in working directory)
+git reset HEAD file.js
+# Modern way:
+git restore --staged file.js
+
+# Undo last commit (keep changes as uncommitted)
+git reset --soft HEAD~1
+
+# Undo last commit (discard changes completely - DANGEROUS!)
+git reset --hard HEAD~1
+
+# Undo multiple commits
+git reset --hard HEAD~3
+
+# Revert a commit (creates new commit that undoes it)
+git revert <commit-hash>
+# Safer than reset for shared branches!
+
+# Amend the last commit (fix message or add files)
+git commit --amend -m "Fixed commit message"
+
+# Recover from reset (if recent)
+git reflog
+git reset --hard HEAD@{2}
+
+console.log("Remember: reset rewrites history, revert adds new history");`,
+                    hints: [
+                        "Use reset for local branches, revert for shared branches",
+                        "--soft keeps changes staged, --mixed unstages them, --hard deletes them",
+                        "git reflog shows where HEAD has been - your safety net"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git reset') || code.includes('git revert') || code.includes('git restore');
+                    }
+                }
+            },
+            {
+                id: 12,
+                title: "Rebasing",
+                description: "Rewrite commit history for a cleaner project timeline",
+                tags: ["Advanced", "History"],
+                dependencies: [4, 5],
+                exercise: {
+                    title: "Rebasing",
+                    description: "Rebase moves your branch's commits to a new base commit, creating a linear history. It's like replaying your changes on top of another branch.",
+                    goal: "Understand when and how to use rebase",
+                    realWorld: "Teams use rebase to keep feature branches up-to-date with main without merge commits, creating cleaner history.",
+                    starterCode: `# Update feature branch with latest main
+git checkout feature/my-feature
+git rebase main
+
+# If conflicts occur:
+# 1. Resolve conflicts in files
+# 2. git add resolved-files
+# 3. git rebase --continue
+
+# Skip a commit during rebase
+git rebase --skip
+
+# Abort rebase
+git rebase --abort
+
+# Interactive rebase (edit history)
+git rebase -i HEAD~3
+# Opens editor where you can:
+# - pick: keep commit
+# - reword: change commit message
+# - edit: modify commit
+# - squash: combine with previous commit
+# - fixup: like squash but discard message
+# - drop: remove commit
+
+# Rebase main onto feature (less common)
+git rebase feature main
+
+# Golden rule: NEVER rebase shared/public commits
+# Only rebase commits that haven't been pushed
+
+console.log("Rebase creates a cleaner, linear history");`,
+                    hints: [
+                        "Rebase rewrites history - only use on private branches",
+                        "Interactive rebase is powerful for cleaning up commit history before merging",
+                        "When in doubt, merge instead of rebase"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git rebase');
+                    }
+                }
+            },
+            {
+                id: 13,
+                title: "Cherry-Picking",
+                description: "Apply specific commits from one branch to another",
+                tags: ["Advanced", "Workflow"],
+                dependencies: [3, 4],
+                exercise: {
+                    title: "Cherry-Picking",
+                    description: "Cherry-pick copies a specific commit from one branch and applies it to your current branch. Useful when you need just one fix or feature from another branch.",
+                    goal: "Use cherry-pick to apply specific commits",
+                    realWorld: "A critical bug fix was committed to develop. Cherry-pick it to production without bringing all other changes.",
+                    starterCode: `# Get the commit hash you want
+git log --oneline
+# Note the hash, e.g., abc1234
+
+# Switch to target branch
+git checkout main
+
+# Cherry-pick the commit
+git cherry-pick abc1234
+
+# Cherry-pick multiple commits
+git cherry-pick abc1234 def5678 ghi9012
+
+# Cherry-pick a range of commits
+git cherry-pick abc1234..def5678
+
+# If conflicts occur:
+# 1. Resolve conflicts
+# 2. git add resolved-files
+# 3. git cherry-pick --continue
+
+# Abort cherry-pick
+git cherry-pick --abort
+
+# Cherry-pick without committing (stage changes only)
+git cherry-pick -n abc1234
+
+# Edit commit message during cherry-pick
+git cherry-pick -e abc1234
+
+console.log("Specific commit applied to current branch!");`,
+                    hints: [
+                        "Cherry-pick creates a NEW commit with same changes but different hash",
+                        "Use it sparingly - can cause duplicate commits across branches",
+                        "Good for hotfixes that need to go to multiple branches"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git cherry-pick');
+                    }
+                }
+            },
+            {
+                id: 14,
+                title: "Git Tags",
+                description: "Mark important points in history like releases",
+                tags: ["Releases", "Intermediate"],
+                dependencies: [2, 3],
+                exercise: {
+                    title: "Git Tags",
+                    description: "Tags are pointers to specific commits, typically used for release versions (v1.0, v2.0). Unlike branches, tags don't move when new commits are made.",
+                    goal: "Create and manage tags for versioning",
+                    realWorld: "Every release of software gets a tag. npm, Docker, GitHub releases all use Git tags for versioning.",
+                    starterCode: `# Create a lightweight tag (just a pointer)
+git tag v1.0.0
+
+# Create an annotated tag (includes message, tagger, date)
+git tag -a v1.0.0 -m "Release version 1.0.0"
+
+# Tag a specific commit
+git tag -a v0.9.0 abc1234 -m "Beta release"
+
+# List all tags
+git tag
+
+# List tags with pattern
+git tag -l "v1.*"
+
+# Show tag details
+git show v1.0.0
+
+# Push a tag to remote
+git push origin v1.0.0
+
+# Push all tags
+git push --tags
+
+# Delete a local tag
+git tag -d v1.0.0
+
+# Delete a remote tag
+git push origin --delete v1.0.0
+
+# Checkout a tag (creates detached HEAD state)
+git checkout v1.0.0
+
+# Create a branch from a tag
+git checkout -b hotfix/v1.0.1 v1.0.0
+
+console.log("Tags mark important milestones in your project!");`,
+                    hints: [
+                        "Semantic versioning: MAJOR.MINOR.PATCH (e.g., 2.1.3)",
+                        "Annotated tags are better for releases - they include metadata",
+                        "Tags aren't automatically pushed - use --tags flag"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git tag');
+                    }
+                }
+            },
+            {
+                id: 15,
+                title: "Submodules",
+                description: "Include other Git repositories within your repository",
+                tags: ["Advanced", "Project Structure"],
+                dependencies: [7, 9],
+                exercise: {
+                    title: "Submodules",
+                    description: "Submodules let you keep another Git repository as a subdirectory of your main repository. Each submodule maintains its own history and version.",
+                    goal: "Add and work with Git submodules",
+                    realWorld: "Large projects often use submodules for shared libraries or dependencies. Companies use them to separate proprietary and open-source code.",
+                    starterCode: `# Add a submodule
+git submodule add https://github.com/user/library.git libs/library
+
+# Clone a repo with submodules
+git clone --recursive https://github.com/user/main-repo.git
+
+# Or after cloning:
+git submodule init
+git submodule update
+
+# Update all submodules to latest
+git submodule update --remote
+
+# Update a specific submodule
+git submodule update --remote libs/library
+
+# Execute command in all submodules
+git submodule foreach git pull origin main
+
+# Remove a submodule
+git submodule deinit libs/library
+git rm libs/library
+rm -rf .git/modules/libs/library
+
+# See submodule status
+git submodule status
+
+# Changes in .gitmodules file track submodule config
+cat .gitmodules
+
+console.log("Submodules let you compose projects from multiple repositories");`,
+                    hints: [
+                        "Submodules are pinned to specific commits, not branches",
+                        "Always update submodules after pulling main repository",
+                        "Consider alternatives like subtrees for simpler workflows"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git submodule');
+                    }
+                }
+            },
+            {
+                id: 16,
+                title: "Git Hooks",
+                description: "Automate tasks with scripts that run at Git events",
+                tags: ["Advanced", "Automation"],
+                dependencies: [2],
+                exercise: {
+                    title: "Git Hooks",
+                    description: "Hooks are scripts that run automatically at specific points in Git's workflow. Use them for linting, testing, or enforcing commit message formats.",
+                    goal: "Understand and create Git hooks",
+                    realWorld: "Companies use hooks to run tests before commits, enforce code style, and prevent bad code from entering the repository.",
+                    starterCode: `# Hooks are stored in .git/hooks/
+# Sample hooks exist as .sample files
+
+# Common hooks:
+# - pre-commit: runs before commit is created
+# - prepare-commit-msg: edit commit message before committing
+# - commit-msg: validate commit message format
+# - post-commit: runs after commit is created
+# - pre-push: runs before git push
+# - pre-rebase: runs before rebase
+
+# Create a pre-commit hook:
+cat > .git/hooks/pre-commit << 'EOF'
+#!/bin/bash
+echo "Running pre-commit hook..."
+
+# Run linter
+npm run lint
+if [ $? -ne 0 ]; then
+    echo "Linting failed. Commit aborted."
+    exit 1
+fi
+
+# Run tests
+npm test
+if [ $? -ne 0 ]; then
+    echo "Tests failed. Commit aborted."
+    exit 1
+fi
+EOF
+
+# Make it executable
+chmod +x .git/hooks/pre-commit
+
+# Bypass hooks (use sparingly)
+git commit --no-verify
+
+# Share hooks across team (not in .git)
+# Create hooks/ directory and symlink
+mkdir hooks
+ln -s ../../hooks/pre-commit .git/hooks/pre-commit
+
+console.log("Hooks automate quality checks in your workflow!");`,
+                    hints: [
+                        "Hooks must be executable (chmod +x)",
+                        "Return non-zero exit code to abort the Git operation",
+                        "Use tools like Husky to share hooks across team"
+                    ],
+                    validation: (code) => {
+                        return code.includes('hooks') || code.includes('pre-commit');
+                    }
+                }
+            },
+            {
+                id: 17,
+                title: "Git Bisect",
+                description: "Find which commit introduced a bug using binary search",
+                tags: ["Advanced", "Debugging"],
+                dependencies: [3],
+                exercise: {
+                    title: "Git Bisect",
+                    description: "Bisect uses binary search to quickly find the commit that introduced a bug. You mark commits as good or bad, and Git automatically tests the middle commit.",
+                    goal: "Use bisect to find a bug-introducing commit",
+                    realWorld: "When a bug appears but you don't know which of hundreds of commits caused it, bisect finds it in log(n) time.",
+                    starterCode: `# Start bisect session
+git bisect start
+
+# Mark current commit as bad (has the bug)
+git bisect bad
+
+# Mark a known good commit (no bug)
+git bisect good v1.0.0
+# Or use commit hash:
+git bisect good abc1234
+
+# Git checks out a middle commit
+# Test if bug exists, then mark:
+git bisect bad    # if bug exists
+git bisect good   # if bug doesn't exist
+
+# Repeat until Git finds the first bad commit
+
+# See bisect log
+git bisect log
+
+# Automate with a script
+git bisect run npm test
+# Git runs script on each commit, marks based on exit code
+
+# Visualize bisect progress
+git bisect visualize
+
+# Reset after finding the bug
+git bisect reset
+
+# Skip a commit if you can't test it
+git bisect skip
+
+console.log("Bisect found the problematic commit efficiently!");`,
+                    hints: [
+                        "Bisect uses binary search - very fast even with thousands of commits",
+                        "Automate with a test script for efficiency",
+                        "Works best with clear good/bad states"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git bisect');
+                    }
+                }
+            },
+            {
+                id: 18,
+                title: "Git Reflog",
+                description: "Recover lost commits and undo dangerous operations",
+                tags: ["Advanced", "Recovery"],
+                dependencies: [11],
+                exercise: {
+                    title: "Git Reflog",
+                    description: "Reflog records every time HEAD moves. It's your safety net - you can recover 'deleted' commits, undo resets, and fix mistakes that seem permanent.",
+                    goal: "Use reflog to recover from mistakes",
+                    realWorld: "Accidentally hard reset? Deleted the wrong branch? Reflog can save you when you think all is lost.",
+                    starterCode: `# View reflog (recent HEAD movements)
+git reflog
+
+# Detailed reflog with dates
+git reflog show --all
+
+# Reflog for a specific branch
+git reflog show main
+
+# Each entry has format: HEAD@{n}
+# See what HEAD@{2} points to
+git show HEAD@{2}
+
+# Recover a 'lost' commit
+git reflog
+# Find the commit hash before the mistake
+git reset --hard abc1234
+
+# Or use relative reference
+git reset --hard HEAD@{2}
+
+# Recover a deleted branch
+git reflog
+# Find where branch was before deletion
+git checkout -b recovered-branch abc1234
+
+# See reflog entries before a date
+git reflog show --since="2 days ago"
+
+# Reflog entries expire after 90 days by default
+git reflog expire --expire=now --all
+# Immediately expire unreachable objects
+
+console.log("Reflog is your time machine for recovering mistakes!");`,
+                    hints: [
+                        "Reflog is local - not shared with remotes",
+                        "Old reflog entries expire after 90 days (configurable)",
+                        "As long as reflog has it, you can recover almost anything"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git reflog');
+                    }
+                }
+            },
+            {
+                id: 19,
+                title: "Git Worktrees",
+                description: "Work on multiple branches simultaneously without stashing",
+                tags: ["Advanced", "Workflow"],
+                dependencies: [4],
+                exercise: {
+                    title: "Git Worktrees",
+                    description: "Worktrees let you check out multiple branches at once in different directories. No more stashing when you need to switch contexts!",
+                    goal: "Create and manage multiple worktrees",
+                    realWorld: "Need to review a PR while working on a feature? Worktrees let you have both checked out simultaneously in separate folders.",
+                    starterCode: `# List worktrees
+git worktree list
+
+# Add a new worktree
+git worktree add ../my-project-feature feature/new-feature
+
+# Create and checkout a new branch in worktree
+git worktree add -b hotfix/critical ../my-project-hotfix
+
+# Work in the new worktree
+cd ../my-project-feature
+# Make changes, commit, etc.
+
+# Remove a worktree when done
+git worktree remove ../my-project-feature
+
+# Or delete the directory and prune
+rm -rf ../my-project-feature
+git worktree prune
+
+# Lock a worktree (prevent automatic pruning)
+git worktree lock ../my-project-feature
+
+# Unlock
+git worktree unlock ../my-project-feature
+
+# Move a worktree
+git worktree move ../my-project-feature ../new-location
+
+# See worktree details
+git worktree list --porcelain
+
+console.log("Worktrees let you work on multiple branches simultaneously!");`,
+                    hints: [
+                        "Each worktree is a separate directory with its own working files",
+                        "All worktrees share the same repository (.git)",
+                        "Can't checkout the same branch in multiple worktrees"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git worktree');
+                    }
+                }
+            },
+            {
+                id: 20,
+                title: "Advanced Git Configuration",
+                description: "Customize Git with aliases, settings, and productivity hacks",
+                tags: ["Advanced", "Productivity"],
+                dependencies: [1],
+                exercise: {
+                    title: "Advanced Configuration",
+                    description: "Git is highly customizable. Set up aliases for common commands, configure behavior, and optimize your workflow.",
+                    goal: "Configure Git for maximum productivity",
+                    realWorld: "Expert developers customize Git heavily. Good configuration saves hours of typing and makes Git more pleasant to use.",
+                    starterCode: `# Set user info (required)
+git config --global user.name "Your Name"
+git config --global user.email "your@email.com"
+
+# Useful aliases
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.ci commit
+git config --global alias.st status
+git config --global alias.unstage 'reset HEAD --'
+git config --global alias.last 'log -1 HEAD'
+git config --global alias.visual 'log --oneline --graph --all --decorate'
+
+# Default editor
+git config --global core.editor "code --wait"
+
+# Default branch name
+git config --global init.defaultBranch main
+
+# Colorize output
+git config --global color.ui auto
+
+# Show original in merge conflicts
+git config --global merge.conflictstyle diff3
+
+# Automatically prune when fetching
+git config --global fetch.prune true
+
+# Rebase instead of merge on pull
+git config --global pull.rebase true
+
+# Credential helper (cache passwords)
+git config --global credential.helper cache
+git config --global credential.helper 'cache --timeout=3600'
+
+# View all config
+git config --list
+
+# View specific config
+git config user.name
+
+# Edit config file
+git config --global --edit
+
+console.log("Git configured for optimal workflow!");`,
+                    hints: [
+                        "--global applies to all repos, omit for repo-specific config",
+                        "Config files: ~/.gitconfig (global), .git/config (local)",
+                        "Create complex aliases with shell commands using '!'"
+                    ],
+                    validation: (code) => {
+                        return code.includes('git config');
+                    }
+                }
+            }
+        ];
+
+        // Git Projects that combine multiple concepts
+        const GIT_PROJECTS = [
+            {
+                id: 1,
+                title: "Team Collaboration Workflow",
+                description: "Practice the full Git workflow used in professional teams",
+                requiredConcepts: [1, 2, 4, 5, 7, 8, 9],
+                requirements: [
+                    {
+                        title: "Fork and Clone",
+                        description: "Fork a repository on GitHub, then clone your fork locally. Set up both origin (your fork) and upstream (original repo) remotes."
+                    },
+                    {
+                        title: "Feature Branch",
+                        description: "Create a feature branch from main, make several commits with clear messages, and push to your fork."
+                    },
+                    {
+                        title: "Keep Updated",
+                        description: "Fetch changes from upstream, merge them into your main branch, then rebase your feature branch on the updated main."
+                    },
+                    {
+                        title: "Pull Request",
+                        description: "Push your feature branch to your fork and create a pull request to the upstream repository. Practice the full review cycle."
+                    }
+                ],
+                starterCode: `# Complete Team Workflow
+
+# 1. Fork repo on GitHub, then:
+git clone https://github.com/YOUR-USERNAME/repo.git
+cd repo
+git remote add upstream https://github.com/ORIGINAL-OWNER/repo.git
+
+# 2. Create feature branch
+git checkout -b feature/awesome-feature
+
+# Make changes and commit
+git add .
+git commit -m "Add awesome feature"
+
+# 3. Stay updated with upstream
+git fetch upstream
+git checkout main
+git merge upstream/main
+git checkout feature/awesome-feature
+git rebase main
+
+# 4. Push and create PR
+git push origin feature/awesome-feature
+# Then create PR on GitHub`
+            },
+            {
+                id: 2,
+                title: "Release Management",
+                description: "Manage a project through versioning and releases",
+                requiredConcepts: [4, 5, 12, 13, 14],
+                requirements: [
+                    {
+                        title: "Release Branches",
+                        description: "Create release branches for version preparation (release/v1.0.0), make final commits, and merge to both main and develop."
+                    },
+                    {
+                        title: "Hotfix Workflow",
+                        description: "Create a hotfix branch from a production tag, fix the bug, cherry-pick to relevant branches, and create a new patch version."
+                    },
+                    {
+                        title: "Version Tagging",
+                        description: "Tag releases with semantic versioning, push tags to remote, and generate release notes from commit history."
+                    },
+                    {
+                        title: "Maintain Multiple Versions",
+                        description: "Use branches and tags to maintain multiple release versions simultaneously (v1.x, v2.x) with selective backports."
+                    }
+                ],
+                starterCode: `# Release Management Workflow
+
+# Prepare release
+git checkout -b release/v1.0.0 develop
+# Make final commits
+git commit -m "Bump version to 1.0.0"
+
+# Merge to main and tag
+git checkout main
+git merge release/v1.0.0
+git tag -a v1.0.0 -m "Release version 1.0.0"
+
+# Merge back to develop
+git checkout develop
+git merge release/v1.0.0
+
+# Push everything
+git push --all && git push --tags
+
+# Hotfix workflow
+git checkout -b hotfix/v1.0.1 v1.0.0
+# Fix bug
+git commit -m "Fix critical bug"
+git checkout main
+git merge hotfix/v1.0.1
+git tag -a v1.0.1 -m "Hotfix release"
+git push && git push --tags`
+            },
+            {
+                id: 3,
+                title: "Advanced History Manipulation",
+                description: "Clean up messy history before merging to main",
+                requiredConcepts: [11, 12, 13, 17, 18],
+                requirements: [
+                    {
+                        title: "Interactive Rebase",
+                        description: "Use interactive rebase to squash related commits, reword messages, reorder commits, and split large commits into logical chunks."
+                    },
+                    {
+                        title: "Fix Commit History",
+                        description: "Amend commits, move commits between branches with cherry-pick, and use rebase to remove sensitive data from history."
+                    },
+                    {
+                        title: "Recovery Scenarios",
+                        description: "Practice recovering from: accidental hard reset, deleted branch, amended wrong commit, and conflicted rebase."
+                    },
+                    {
+                        title: "Debug with Bisect",
+                        description: "Use git bisect to find the commit that introduced a bug in a project with 50+ commits."
+                    }
+                ],
+                starterCode: `# Clean up history before merging
+
+# Interactive rebase last 5 commits
+git rebase -i HEAD~5
+# Editor opens with options:
+# pick -> keep commit
+# reword -> change message
+# squash -> combine with previous
+# fixup -> like squash but discard message
+# edit -> pause to amend commit
+# drop -> remove commit
+
+# Amend last commit
+git commit --amend -m "Better message"
+
+# Recover from mistake
+git reflog
+git reset --hard HEAD@{2}
+
+# Find bug introduction
+git bisect start
+git bisect bad HEAD
+git bisect good v1.0.0
+# Mark each commit as good/bad until found
+
+# Cherry-pick specific fix
+git cherry-pick abc1234`
+            }
+        ];
+
+        const CONCEPTS = JS_CONCEPTS;
+        const PROJECTS = [
+            {
+                id: 1,
+                title: "Todo List Builder",
+                description: "Build a functional todo list application",
+                requiredConcepts: [1, 2, 3, 4, 5, 6, 7],
+                requirements: [
+                    {
+                        title: "Add Tasks",
+                        description: "Create a function that adds new tasks to an array. Each task should be an object with properties: title, completed (boolean), and id."
+                    },
+                    {
+                        title: "Mark Complete",
+                        description: "Write a function that toggles a task's completed status using the task id."
+                    },
+                    {
+                        title: "Filter Tasks",
+                        description: "Use array methods to filter tasks by their completion status (show all, only completed, or only active)."
+                    },
+                    {
+                        title: "Display Tasks",
+                        description: "Create a function that loops through tasks and displays them in a formatted way."
+                    }
+                ],
+                starterCode: `// Todo List Application\n\nlet tasks = [];\nlet nextId = 1;\n\nfunction addTask(title) {\n  // Your code here\n}\n\nfunction toggleComplete(taskId) {\n  // Your code here\n}\n\nfunction filterTasks(status) {\n  // status: 'all', 'completed', 'active'\n  // Your code here\n}\n\nfunction displayTasks() {\n  // Your code here\n}\n\n// Test your functions\naddTask("Learn JavaScript");\naddTask("Build a project");\ndisplayTasks();`
+            },
+            {
+                id: 2,
+                title: "Data Processor",
+                description: "Process and analyze data like a real application",
+                requiredConcepts: [3, 6, 7, 8, 10, 11],
+                requirements: [
+                    {
+                        title: "Transform Data",
+                        description: "Use map and destructuring to transform an array of user objects into a simplified format."
+                    },
+                    {
+                        title: "Filter and Sort",
+                        description: "Filter users based on criteria and sort them by a property."
+                    },
+                    {
+                        title: "Calculate Statistics",
+                        description: "Use reduce to calculate averages, totals, or other aggregate data."
+                    },
+                    {
+                        title: "Combine Data",
+                        description: "Use the spread operator to merge user data with additional information."
+                    }
+                ],
+                starterCode: `// Data Processing Application\n\nlet users = [\n  { id: 1, name: "Alice", age: 28, active: true, score: 85 },\n  { id: 2, name: "Bob", age: 34, active: false, score: 92 },\n  { id: 3, name: "Charlie", age: 23, active: true, score: 78 },\n];\n\nfunction getActiveUsers(users) {\n  // Your code here\n}\n\nfunction calculateAverageScore(users) {\n  // Your code here\n}\n\nfunction enrichUserData(users, extraData) {\n  // Your code here\n}\n\n// Test your functions\nconsole.log(getActiveUsers(users));\nconsole.log(calculateAverageScore(users));`
+            }
+        ];
+
+        function App() {
+            const [subject, setSubject] = useState('javascript');
+            const [activeTab, setActiveTab] = useState('concepts');
+            const [completedConcepts, setCompletedConcepts] = useState([]);
+            const [currentConcept, setCurrentConcept] = useState(null);
+            const [code, setCode] = useState('');
+            const [output, setOutput] = useState([]);
+            const [showHint, setShowHint] = useState(false);
+            const [hintLevel, setHintLevel] = useState(0);
+
+            // Select concepts and projects based on subject
+            const CONCEPTS = subject === 'javascript' ? JS_CONCEPTS : GIT_CONCEPTS;
+            const PROJECTS = subject === 'javascript' ? 
+                [
+                    {
+                        id: 1,
+                        title: "Todo List Builder",
+                        description: "Build a functional todo list application",
+                        requiredConcepts: [1, 2, 3, 4, 5, 6, 7],
+                        requirements: [
+                            {
+                                title: "Add Tasks",
+                                description: "Create a function that adds new tasks to an array. Each task should be an object with properties: title, completed (boolean), and id."
+                            },
+                            {
+                                title: "Mark Complete",
+                                description: "Write a function that toggles a task's completed status using the task id."
+                            },
+                            {
+                                title: "Filter Tasks",
+                                description: "Use array methods to filter tasks by their completion status (show all, only completed, or only active)."
+                            },
+                            {
+                                title: "Display Tasks",
+                                description: "Create a function that loops through tasks and displays them in a formatted way."
+                            }
+                        ],
+                        starterCode: `// Todo List Application\n\nlet tasks = [];\nlet nextId = 1;\n\nfunction addTask(title) {\n  // Your code here\n}\n\nfunction toggleComplete(taskId) {\n  // Your code here\n}\n\nfunction filterTasks(status) {\n  // status: 'all', 'completed', 'active'\n  // Your code here\n}\n\nfunction displayTasks() {\n  // Your code here\n}\n\n// Test your functions\naddTask("Learn JavaScript");\naddTask("Build a project");\ndisplayTasks();`
+                    },
+                    {
+                        id: 2,
+                        title: "Data Processor",
+                        description: "Process and analyze data like a real application",
+                        requiredConcepts: [3, 6, 7, 8, 10, 11],
+                        requirements: [
+                            {
+                                title: "Transform Data",
+                                description: "Use map and destructuring to transform an array of user objects into a simplified format."
+                            },
+                            {
+                                title: "Filter and Sort",
+                                description: "Filter users based on criteria and sort them by a property."
+                            },
+                            {
+                                title: "Calculate Statistics",
+                                description: "Use reduce to calculate averages, totals, or other aggregate data."
+                            },
+                            {
+                                title: "Combine Data",
+                                description: "Use the spread operator to merge user data with additional information."
+                            }
+                        ],
+                        starterCode: `// Data Processing Application\n\nlet users = [\n  { id: 1, name: "Alice", age: 28, active: true, score: 85 },\n  { id: 2, name: "Bob", age: 34, active: false, score: 92 },\n  { id: 3, name: "Charlie", age: 23, active: true, score: 78 },\n];\n\nfunction getActiveUsers(users) {\n  // Your code here\n}\n\nfunction calculateAverageScore(users) {\n  // Your code here\n}\n\nfunction enrichUserData(users, extraData) {\n  // Your code here\n}\n\n// Test your functions\nconsole.log(getActiveUsers(users));\nconsole.log(calculateAverageScore(users));`
+                    }
+                ]
+                : GIT_PROJECTS;
+
+            useEffect(() => {
+                // Reset state when subject changes
+                setActiveTab('concepts');
+                setCompletedConcepts([]);
+                setCurrentConcept(null);
+                setCode('');
+                setOutput([]);
+                setShowHint(false);
+                setHintLevel(0);
+            }, [subject]);
+
+            useEffect(() => {
+                if (currentConcept) {
+                    setCode(CONCEPTS.find(c => c.id === currentConcept).exercise.starterCode);
+                    setOutput([]);
+                    setShowHint(false);
+                    setHintLevel(0);
+                }
+            }, [currentConcept]);
+
+            const isConceptUnlocked = (concept) => {
+                if (!concept.dependencies) return true;
+                return concept.dependencies.every(depId => 
+                    completedConcepts.includes(depId)
+                );
+            };
+
+            const runCode = () => {
+                const logs = [];
+                const originalLog = console.log;
+                
+                console.log = (...args) => {
+                    logs.push({ type: 'log', content: args.join(' ') });
+                };
+
+                try {
+                    eval(code);
+                    setOutput([...logs, { type: 'success', content: '✓ Code executed successfully!' }]);
+                } catch (error) {
+                    setOutput([...logs, { type: 'error', content: `Error: ${error.message}` }]);
+                } finally {
+                    console.log = originalLog;
+                }
+            };
+
+            const resetCode = () => {
+                const concept = CONCEPTS.find(c => c.id === currentConcept);
+                setCode(concept.exercise.starterCode);
+                setOutput([]);
+            };
+
+            const markComplete = () => {
+                if (!completedConcepts.includes(currentConcept)) {
+                    setCompletedConcepts([...completedConcepts, currentConcept]);
+                }
+                // Move to next unlocked concept
+                const nextConcept = CONCEPTS.find(c => 
+                    c.id > currentConcept && !completedConcepts.includes(c.id) && isConceptUnlocked(c)
+                );
+                if (nextConcept) {
+                    setCurrentConcept(nextConcept.id);
+                } else {
+                    setCurrentConcept(null);
+                    setActiveTab('concepts');
+                }
+            };
+
+            const getNextHint = () => {
+                const concept = CONCEPTS.find(c => c.id === currentConcept);
+                if (hintLevel < concept.exercise.hints.length) {
+                    setHintLevel(hintLevel + 1);
+                    setShowHint(true);
+                }
+            };
+
+            const progressPercent = (completedConcepts.length / CONCEPTS.length) * 100;
+
+            return (
+                <div className="app-container">
+                    <div className="header">
+                        <h1>CodeMastery</h1>
+                        <p>Master Programming Through Interactive Practice</p>
+                    </div>
+
+                    {/* Subject Selector */}
+                    <div style={{ 
+                        display: 'flex', 
+                        gap: '1rem', 
+                        justifyContent: 'center', 
+                        marginBottom: '3rem',
+                        animation: 'fadeIn 0.8s ease-out'
+                    }}>
+                        <button
+                            className={`btn ${subject === 'javascript' ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => setSubject('javascript')}
+                            style={{ minWidth: '200px' }}
+                        >
+                            📘 JavaScript
+                        </button>
+                        <button
+                            className={`btn ${subject === 'git' ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => setSubject('git')}
+                            style={{ minWidth: '200px' }}
+                        >
+                            🔧 Git & Version Control
+                        </button>
+                    </div>
+
+                    <div className="progress-container">
+                        <div className="progress-header">
+                            <div className="progress-title">
+                                Your {subject === 'javascript' ? 'JavaScript' : 'Git'} Learning Progress
+                            </div>
+                            <div className="progress-stats">
+                                {completedConcepts.length} / {CONCEPTS.length} concepts completed
+                            </div>
+                        </div>
+                        <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${progressPercent}%` }}></div>
+                        </div>
+                    </div>
+
+                    <div className="nav-tabs">
+                        <button 
+                            className={`nav-tab ${activeTab === 'concepts' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('concepts')}
+                        >
+                            📚 Concepts
+                        </button>
+                        <button 
+                            className={`nav-tab ${activeTab === 'map' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('map')}
+                        >
+                            🗺️ Learning Map
+                        </button>
+                        <button 
+                            className={`nav-tab ${activeTab === 'projects' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('projects')}
+                        >
+                            🚀 Projects
+                        </button>
+                    </div>
+
+                    {activeTab === 'concepts' && !currentConcept && (
+                        <div className="concepts-grid">
+                            {CONCEPTS.map((concept) => {
+                                const isCompleted = completedConcepts.includes(concept.id);
+                                const isUnlocked = isConceptUnlocked(concept);
+                                
+                                return (
+                                    <div
+                                        key={concept.id}
+                                        className={`concept-card ${isCompleted ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`}
+                                        onClick={() => isUnlocked && setCurrentConcept(concept.id)}
+                                    >
+                                        <div className="concept-header">
+                                            <div className="concept-number">#{concept.id}</div>
+                                            <div className="concept-status">
+                                                {isCompleted ? '✅' : isUnlocked ? '🔓' : '🔒'}
+                                            </div>
+                                        </div>
+                                        <h3 className="concept-title">{concept.title}</h3>
+                                        <p className="concept-description">{concept.description}</p>
+                                        <div className="concept-tags">
+                                            {concept.tags.map((tag, i) => (
+                                                <span key={i} className="tag">{tag}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {activeTab === 'concepts' && currentConcept && (
+                        <ExerciseView
+                            concept={CONCEPTS.find(c => c.id === currentConcept)}
+                            code={code}
+                            setCode={setCode}
+                            output={output}
+                            runCode={runCode}
+                            resetCode={resetCode}
+                            markComplete={markComplete}
+                            showHint={showHint}
+                            hintLevel={hintLevel}
+                            getNextHint={getNextHint}
+                            onBack={() => setCurrentConcept(null)}
+                        />
+                    )}
+
+                    {activeTab === 'map' && (
+                        <ConceptMap 
+                            concepts={CONCEPTS}
+                            completedConcepts={completedConcepts}
+                            currentConcept={currentConcept}
+                            onConceptClick={(id) => {
+                                const concept = CONCEPTS.find(c => c.id === id);
+                                if (isConceptUnlocked(concept)) {
+                                    setCurrentConcept(id);
+                                    setActiveTab('concepts');
+                                }
+                            }}
+                        />
+                    )}
+
+                    {activeTab === 'projects' && (
+                        <ProjectsView 
+                            projects={PROJECTS}
+                            completedConcepts={completedConcepts}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        function ExerciseView({ concept, code, setCode, output, runCode, resetCode, markComplete, showHint, hintLevel, getNextHint, onBack }) {
+            const exercise = concept.exercise;
+            const isGitConcept = code.includes('git ');
+            
+            const runGitCommands = () => {
+                const lines = code.split('\n').filter(line => line.trim() && !line.trim().startsWith('#'));
+                const logs = [];
+                
+                lines.forEach(line => {
+                    if (line.trim().startsWith('git ')) {
+                        logs.push({ 
+                            type: 'log', 
+                            content: `$ ${line.trim()}\n✓ Command would execute in a real Git repository` 
+                        });
+                    } else if (line.includes('echo ') || line.includes('cat ') || line.includes('console.log')) {
+                        logs.push({ type: 'log', content: `$ ${line.trim()}` });
+                    }
+                });
+                
+                if (logs.length > 0) {
+                    logs.push({ 
+                        type: 'success', 
+                        content: '\n✓ All Git commands validated! Try these in a real terminal.' 
+                    });
+                    setOutput(logs);
+                } else {
+                    setOutput([{ 
+                        type: 'error', 
+                        content: 'No Git commands found. Try entering some git commands!' 
+                    }]);
+                }
+            };
+
+            const handleRun = () => {
+                if (isGitConcept) {
+                    runGitCommands();
+                } else {
+                    runCode();
+                }
+            };
+            
+            return (
+                <div className="exercise-container">
+                    <button className="btn btn-secondary" onClick={onBack} style={{ marginBottom: '1rem' }}>
+                        ← Back to Concepts
+                    </button>
+
+                    <div className="exercise-header">
+                        <div className="exercise-title">{exercise.title}</div>
+                        <div className="exercise-description">{exercise.description}</div>
+                        
+                        <div className="exercise-goal">
+                            <div className="exercise-goal-title">🎯 Your Goal</div>
+                            <div>{exercise.goal}</div>
+                        </div>
+
+                        <div className="exercise-real-world">
+                            <div className="exercise-real-world-title">💡 Real-World Use</div>
+                            <div>{exercise.realWorld}</div>
+                        </div>
+                    </div>
+
+                    <div className="editor-section">
+                        <div className="editor-panel">
+                            <div className="editor-panel-header">
+                                <div className="editor-panel-title">
+                                    {isGitConcept ? '💻 Terminal Commands' : '✏️ Your Code'}
+                                </div>
+                            </div>
+                            <textarea
+                                className="editor-textarea"
+                                value={code}
+                                onChange={(e) => setCode(e.target.value)}
+                                placeholder={isGitConcept ? "Enter Git commands here..." : "Write your code here..."}
+                                spellCheck="false"
+                            />
+                        </div>
+
+                        <div className="editor-panel">
+                            <div className="editor-panel-header">
+                                <div className="editor-panel-title">📤 Output</div>
+                            </div>
+                            <div className="output-panel">
+                                {output.length === 0 && (
+                                    <div style={{ color: 'var(--text-secondary)' }}>
+                                        {isGitConcept 
+                                            ? 'Click "Validate Commands" to check your Git commands...' 
+                                            : 'Click "Run Code" to see the output...'}
+                                    </div>
+                                )}
+                                {output.map((item, i) => (
+                                    <div key={i} className={`output-${item.type}`}>
+                                        {item.content}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="button-group">
+                        <button className="btn btn-primary" onClick={handleRun}>
+                            ▶️ {isGitConcept ? 'Validate Commands' : 'Run Code'}
+                        </button>
+                        <button className="btn btn-secondary" onClick={resetCode}>
+                            🔄 Reset
+                        </button>
+                        <button className="btn btn-secondary" onClick={getNextHint}>
+                            💡 Hint ({hintLevel}/{exercise.hints.length})
+                        </button>
+                        <button className="btn btn-success" onClick={markComplete}>
+                            ✓ Mark Complete & Continue
+                        </button>
+                    </div>
+
+                    {showHint && hintLevel > 0 && (
+                        <div className="hint-section">
+                            <div className="hint-title">💡 Hint {hintLevel}</div>
+                            <div className="hint-content">{exercise.hints[hintLevel - 1]}</div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function ConceptMap({ concepts, completedConcepts, currentConcept, onConceptClick }) {
+            // Create a visual concept map with connections
+            const width = 1200;
+            const height = 500;
+            
+            // Position concepts in a flowing pattern
+            const positions = concepts.map((concept, i) => {
+                const row = Math.floor(i / 5);
+                const col = i % 5;
+                return {
+                    id: concept.id,
+                    x: 150 + col * 220,
+                    y: 100 + row * 150,
+                    title: concept.title
+                };
+            });
+
+            return (
+                <div className="concept-map-container">
+                    <div className="concept-map-title">Your Learning Journey</div>
+                    <svg className="map-svg" viewBox={`0 0 ${width} ${height}`}>
+                        {/* Draw connections */}
+                        {concepts.map(concept => {
+                            if (!concept.dependencies) return null;
+                            const target = positions.find(p => p.id === concept.id);
+                            return concept.dependencies.map(depId => {
+                                const source = positions.find(p => p.id === depId);
+                                const isActive = completedConcepts.includes(depId);
+                                return (
+                                    <line
+                                        key={`${depId}-${concept.id}`}
+                                        x1={source.x}
+                                        y1={source.y}
+                                        x2={target.x}
+                                        y2={target.y}
+                                        className={`connection-line ${isActive ? 'active' : ''}`}
+                                    />
+                                );
+                            });
+                        })}
+
+                        {/* Draw nodes */}
+                        {positions.map(pos => {
+                            const isCompleted = completedConcepts.includes(pos.id);
+                            const isCurrent = currentConcept === pos.id;
+                            const concept = concepts.find(c => c.id === pos.id);
+                            const isLocked = !isCompleted && concept.dependencies && 
+                                !concept.dependencies.every(depId => completedConcepts.includes(depId));
+                            
+                            return (
+                                <g 
+                                    key={pos.id} 
+                                    className="map-node"
+                                    onClick={() => onConceptClick(pos.id)}
+                                >
+                                    <circle
+                                        className={`node-circle ${isCompleted ? 'completed' : isCurrent ? 'current' : isLocked ? 'locked' : ''}`}
+                                        cx={pos.x}
+                                        cy={pos.y}
+                                        r="35"
+                                        fill={isCompleted ? 'var(--accent-success)' : isCurrent ? 'var(--accent-primary)' : isLocked ? 'var(--bg-medium)' : 'var(--bg-card)'}
+                                        stroke={isCompleted ? 'var(--accent-success)' : isCurrent ? 'var(--accent-primary)' : 'var(--border)'}
+                                        strokeWidth="2"
+                                    />
+                                    <text
+                                        className="node-text"
+                                        x={pos.x}
+                                        y={pos.y + 5}
+                                    >
+                                        #{pos.id}
+                                    </text>
+                                    <text
+                                        className="node-text"
+                                        x={pos.x}
+                                        y={pos.y + 55}
+                                        style={{ fontSize: '10px' }}
+                                    >
+                                        {pos.title.length > 15 ? pos.title.substring(0, 15) + '...' : pos.title}
+                                    </text>
+                                </g>
+                            );
+                        })}
+                    </svg>
+                </div>
+            );
+        }
+
+        function ProjectsView({ projects, completedConcepts }) {
+            return (
+                <div className="project-container">
+                    <div className="project-banner">
+                        <h2>🚀 Real-World Projects</h2>
+                        <p>Apply what you've learned by building actual applications</p>
+                    </div>
+
+                    {projects.map(project => {
+                        const hasRequiredConcepts = project.requiredConcepts.every(id => 
+                            completedConcepts.includes(id)
+                        );
+
+                        return (
+                            <div key={project.id} style={{ marginBottom: '2rem' }}>
+                                <div className={`concept-card ${hasRequiredConcepts ? '' : 'locked'}`}>
+                                    <div className="concept-header">
+                                        <div className="concept-number">Project {project.id}</div>
+                                        <div className="concept-status">
+                                            {hasRequiredConcepts ? '🔓' : '🔒'}
+                                        </div>
+                                    </div>
+                                    <h3 className="concept-title">{project.title}</h3>
+                                    <p className="concept-description">{project.description}</p>
+                                    {!hasRequiredConcepts && (
+                                        <p style={{ color: 'var(--accent-warning)', marginTop: '1rem' }}>
+                                            Complete concepts #{project.requiredConcepts.join(', #')} to unlock this project
+                                        </p>
+                                    )}
+                                </div>
+
+                                {hasRequiredConcepts && (
+                                    <div className="project-requirements">
+                                        <div className="requirements-title">📋 Requirements</div>
+                                        {project.requirements.map((req, i) => (
+                                            <div key={i} className="requirement-item">
+                                                <div className="requirement-number">{i + 1}</div>
+                                                <div className="requirement-content">
+                                                    <h4>{req.title}</h4>
+                                                    <p>{req.description}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html> 
